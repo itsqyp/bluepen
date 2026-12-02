@@ -1,4 +1,5 @@
 
+import Bubble from '../components/Bubble'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
@@ -26,159 +27,150 @@ function LoginPage() {
   } = useForm<LoginFormData>()
 
   const onSubmit = (data: LoginFormData) => {
-    console.log('Login Data:', data)
+    console.log('Login details:', data)
+    alert('Login form submitted successfully!')
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+    <div className="relative min-h-screen w-full overflow-hidden bg-[#030513] flex items-center justify-center px-5 py-10">
 
-        {/* Logo */}
-        <div className="flex justify-center mb-6">
-          <div className="w-12 h-12 flex items-center justify-center bg-indigo-600 rounded-xl">
-            <Sparkles size={25} className="text-white" />
+      {/* Galaxy background */}
+      <Bubble />
+
+      {/* Login card */}
+      <div className="relative z-10 w-full max-w-md">
+        <div className="relative bg-[#090b24]/80 backdrop-blur-xl border border-indigo-300/25 rounded-3xl p-8 sm:p-10 shadow-[0_0_70px_rgba(99,102,241,0.25),0_0_120px_rgba(147,51,234,0.12)]">
+
+          <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-indigo-400/[0.08] via-transparent to-purple-500/[0.10] pointer-events-none" />
+
+          <div className="absolute top-0 left-1/4 right-1/4 h-px bg-gradient-to-r from-transparent via-violet-300/80 to-transparent" />
+
+          {/* Logo */}
+          <div className="relative flex justify-center mb-7">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-500 flex items-center justify-center shadow-[0_0_45px_rgba(139,92,246,0.5)]">
+              <Sparkles size={29} className="text-white" />
+            </div>
           </div>
-        </div>
 
-        {/* Heading */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-white">
-            Welcome back
-          </h1>
+          {/* Heading */}
+          <div className="relative text-center mb-8">
+            <h1 className="text-3xl font-bold text-white mb-3">
+              Welcome Back
+            </h1>
+            <p className="text-indigo-200/70 text-sm">
+              Sign in to continue your journey with Bluepen.
+            </p>
+          </div>
 
-          <p className="text-slate-400 text-sm mt-2">
-            Enter your credentials to access your account.
-          </p>
-        </div>
+          {/* Form */}
+          <form onSubmit={handleSubmit(onSubmit)} className="relative space-y-5">
 
-        {/* Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            {/* Email */}
+            <div>
+              <label className="block text-sm font-medium text-indigo-100 mb-2">
+                Email Address
+              </label>
 
-          {/* Email */}
-          <div>
-            <label className="block text-sm text-slate-300 mb-2">
-              Email address
-            </label>
+              <div className="relative">
+                <Mail size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-violet-300" />
 
-            <div className="relative">
-              <Mail
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-              />
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  {...register('email', {
+                    required: 'Email is required',
+                    pattern: {
+                      value: /^\S+@\S+\.\S+$/,
+                      message: 'Please enter a valid email'
+                    }
+                  })}
+                  className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-[#141431]/80 border border-indigo-300/20 text-white placeholder-indigo-200/40 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-500/20 transition duration-300"
+                />
+              </div>
 
-              <input
-                type="email"
-                placeholder="you@example.com"
-                {...register('email', {
-                  required: 'Email is required',
-                  pattern: {
-                    value: /^\S+@\S+\.\S+$/,
-                    message: 'Enter a valid email'
-                  }
-                })}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg py-3 pl-10 pr-4 text-white outline-none focus:border-indigo-500"
-              />
+              {errors.email && (
+                <p className="text-red-300 text-xs mt-2">
+                  {errors.email.message}
+                </p>
+              )}
             </div>
 
-            {errors.email && (
-              <p className="text-red-400 text-xs mt-2">
-                {errors.email.message}
-              </p>
-            )}
-          </div>
-
-          {/* Password */}
-          <div>
-            <div className="flex justify-between mb-2">
-              <label className="text-sm text-slate-300">
+            {/* Password */}
+            <div>
+              <label className="block text-sm font-medium text-indigo-100 mb-2">
                 Password
               </label>
 
+              <div className="relative">
+                <Lock size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-violet-300" />
+
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  {...register('password', {
+                    required: 'Password is required',
+                    minLength: {
+                      value: 6,
+                      message: 'Password must be at least 6 characters'
+                    }
+                  })}
+                  className="w-full pl-12 pr-12 py-3.5 rounded-xl bg-[#141431]/80 border border-indigo-300/20 text-white placeholder-indigo-200/40 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-500/20 transition duration-300"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-violet-300 hover:text-white transition"
+                >
+                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                </button>
+              </div>
+
+              {errors.password && (
+                <p className="text-red-300 text-xs mt-2">
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+
+            {/* Forgot password */}
+            <div className="flex justify-end">
               <Link
                 to="/forgot-password"
-                className="text-xs text-indigo-400 hover:text-indigo-300"
+                className="text-sm text-violet-300 hover:text-fuchsia-200 transition"
               >
                 Forgot password?
               </Link>
             </div>
 
-            <div className="relative">
-              <Lock
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-              />
+            {/* Sign in */}
+            <button
+              type="submit"
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white font-semibold shadow-[0_0_28px_rgba(139,92,246,0.35)] hover:shadow-[0_0_45px_rgba(192,132,252,0.5)] hover:scale-[1.02] transition duration-300"
+            >
+              Sign In
+              <ArrowRight size={19} />
+            </button>
+          </form>
 
-              <input
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter your password"
-                {...register('password', {
-                  required: 'Password is required',
-                  minLength: {
-                    value: 6,
-                    message: 'Minimum 6 characters required'
-                  }
-                })}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg py-3 pl-10 pr-12 text-white outline-none focus:border-indigo-500"
-              />
-
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+          {/* Sign up */}
+          <div className="relative text-center mt-8">
+            <p className="text-sm text-indigo-200/60">
+              Don't have an account?{' '}
+              <Link
+                to="/signup"
+                className="text-violet-300 font-semibold hover:text-white transition"
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-
-            {errors.password && (
-              <p className="text-red-400 text-xs mt-2">
-                {errors.password.message}
-              </p>
-            )}
+                Sign up
+              </Link>
+            </p>
           </div>
-
-          {/* Remember Me */}
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="remember"
-              className="accent-indigo-500"
-            />
-
-            <label htmlFor="remember" className="text-sm text-slate-400">
-              Remember me
-            </label>
-          </div>
-
-          {/* Submit Button */}
-          <button
-            type="submit"
-            className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3 rounded-lg transition"
-          >
-            Sign in
-            <ArrowRight size={18} />
-          </button>
-
-        </form>
-
-        {/* Sign Up */}
-        <p className="text-center text-sm text-slate-400 mt-7">
-          Don't have an account?{' '}
-          <Link
-            to="/register"
-            className="text-indigo-400 hover:text-indigo-300 font-medium"
-          >
-            Sign up
-          </Link>
-        </p>
-
-        {/* Footer */}
-        <div className="border-t border-slate-800 mt-7 pt-5 text-center">
-          <p className="text-xs text-slate-500">
-            © 2026 YourBrand. All rights reserved.
-          </p>
         </div>
 
+        {/* Footer */}
+        <p className="text-center text-indigo-200/40 text-xs mt-6">
+          © 2026 Bluepen. All rights reserved.
+        </p>
       </div>
     </div>
   )
