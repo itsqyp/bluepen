@@ -1,4 +1,4 @@
-```python
+
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -83,4 +83,3 @@ def decode_access_token(token: str) -> dict:
         raise jwt.InvalidTokenError("Invalid token type.")
 
     return payload
-```
