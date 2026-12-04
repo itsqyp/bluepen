@@ -55,7 +55,7 @@ function LoginPage() {
           {/* Heading */}
           <div className="relative text-center mb-8">
             <h1 className="text-3xl font-bold text-white mb-3">
-              Welcome Back
+              Welcome 
             </h1>
             <p className="text-indigo-200/70 text-sm">
               Sign in to continue your journey with Bluepen.
@@ -161,7 +161,7 @@ function LoginPage() {
                 to="/signup"
                 className="text-violet-300 font-semibold hover:text-white transition"
               >
-                Sign up
+                Create account
               </Link>
             </p>
           </div>
