@@ -46,3 +46,16 @@ backend/storage/uploads/
 # Frontend
 node_modules/
 dist/
+
+# Uploaded files
+backend/storage/uploads/
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# User uploads
+storage/
