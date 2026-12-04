@@ -2,7 +2,9 @@
 from fastapi import FastAPI
 
 from app.api.routes import auth, profile
+from fastapi.staticfiles import StaticFiles
 
+from app.core.config import settings
 
 app = FastAPI(
     title="BluePen API",
@@ -10,6 +12,17 @@ app = FastAPI(
     version="1.0.0",
 )
 
+
+settings.PROFILE_PICTURE_STORAGE_DIR.mkdir(
+    parents=True,
+    exist_ok=True,
+)
+
+app.mount(
+    "/media/profile-pictures",
+    StaticFiles(directory=settings.PROFILE_PICTURE_STORAGE_DIR),
+    name="profile-pictures",
+)
 
 # API routers
 app.include_router(
