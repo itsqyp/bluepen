@@ -9,6 +9,7 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 from app.db.base import Base
 from app.db.database import engine
+import app.models
 
 # Import models here as they are created.
 # Example:
