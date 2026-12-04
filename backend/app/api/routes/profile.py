@@ -1,9 +1,20 @@
+import logging
+
+from app.core.config import settings
+from app.services.profile_service import (
+    delete_stored_profile_picture,
+    remove_profile_picture,
+    upload_profile_picture,
+)
+
 from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
     Response,
     status,
+    File,
+    UploadFile
 )
 
 from sqlalchemy.exc import IntegrityError
@@ -31,7 +42,7 @@ from app.services.profile_service import (
     update_username,
 )
 
-
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
@@ -141,3 +152,117 @@ def update_password(
     except Exception:
         db.rollback()
         raise
+
+
+
+
+@router.put(
+    "/picture",
+    response_model=ProfileResponse,
+)
+async def update_profile_picture(
+    upload: UploadFile = File(...),
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Upload or replace the authenticated user's profile picture.
+    """
+
+    content = await upload.read(
+        settings.PROFILE_PICTURE_MAX_SIZE_BYTES + 1
+    )
+
+    await upload.close()
+
+    if len(content) > settings.PROFILE_PICTURE_MAX_SIZE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Profile picture cannot exceed 5 MB.",
+        )
+
+    previous_key = None
+    new_key = None
+
+    try:
+        previous_key, new_key = upload_profile_picture(
+            db=db,
+            user=current_user,
+            content=content,
+        )
+
+        db.commit()
+        db.refresh(current_user)
+
+    except InvalidOperationError as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        )
+
+    except Exception:
+        db.rollback()
+
+        if new_key is not None:
+            try:
+                delete_stored_profile_picture(new_key)
+            except Exception:
+                logger.exception(
+                    "Failed to clean up an uncommitted profile picture."
+                )
+
+        raise
+
+    if previous_key is not None:
+        try:
+            delete_stored_profile_picture(previous_key)
+        except Exception:
+            logger.exception(
+                "Failed to delete the previous profile picture."
+            )
+
+    return current_user
+
+
+
+
+
+@router.delete(
+    "/picture",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def delete_profile_picture(
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Remove the authenticated user's profile picture.
+    """
+
+    previous_key = None
+
+    try:
+        previous_key = remove_profile_picture(
+            db=db,
+            user=current_user,
+        )
+
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
+
+    if previous_key is not None:
+        try:
+            delete_stored_profile_picture(previous_key)
+        except Exception:
+            logger.exception(
+                "Failed to delete the removed profile picture from storage."
+            )
+
+    return Response(
+        status_code=status.HTTP_204_NO_CONTENT,
+    )
