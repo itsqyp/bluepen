@@ -6,6 +6,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     String,
     Uuid,
     func,
@@ -33,7 +34,6 @@ class File(Base):
 
     folder_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("folders.id", ondelete="SET NULL"),
         nullable=True,
         index=True,
     )
@@ -94,6 +94,14 @@ class File(Base):
     )
 
     __table_args__ = (
+        # File and destination folder must have the same owner.
+        ForeignKeyConstraint(
+            ["folder_id", "user_id"],
+            ["folders.id", "folders.user_id"],
+            ondelete="SET NULL (folder_id)",
+            name="fk_files_folder_owner",
+        ),
+
         CheckConstraint(
             "file_size_bytes >= 0",
             name="ck_files_size_non_negative",
@@ -101,4 +109,7 @@ class File(Base):
     )
 
     def __repr__(self) -> str:
-        return f"<File(id={self.id}, filename={self.original_filename})>"
+        return (
+            f"<File(id={self.id}, "
+            f"filename={self.original_filename})>"
+        )
