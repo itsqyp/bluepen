@@ -44,13 +44,7 @@ function LoginPage() {
 
           {/* Heading */}
           <div className="relative text-center mb-8">
-<<<<<<< HEAD
-            <h1 className="text-3xl font-bold text-white mb-3">Welcome Back</h1>
-=======
-            <h1 className="text-3xl font-bold text-white mb-3">
-              Welcome 
-            </h1>
->>>>>>> 51fa1f033a1a2564c969eef2b3b70714db7c04cb
+            <h1 className="text-3xl font-bold text-white mb-3">Welcome</h1>
             <p className="text-indigo-200/70 text-sm">
               Sign in to continue your journey with Bluepen.
             </p>
