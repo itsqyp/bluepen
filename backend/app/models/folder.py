@@ -4,8 +4,10 @@ from datetime import datetime
 from sqlalchemy import (
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     String,
+    UniqueConstraint,
     Uuid,
     func,
 )
@@ -32,7 +34,6 @@ class Folder(Base):
 
     parent_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True),
-        ForeignKey("folders.id", ondelete="CASCADE"),
         nullable=True,
         index=True,
     )
@@ -63,7 +64,7 @@ class Folder(Base):
 
     parent: Mapped["Folder | None"] = relationship(
         back_populates="children",
-        remote_side="Folder.id",
+        remote_side=lambda: [Folder.id, Folder.user_id],
     )
 
     children: Mapped[list["Folder"]] = relationship(
@@ -75,10 +76,23 @@ class Folder(Base):
         back_populates="folder",
     )
 
-    # Prevent duplicate folder names within the same parent folder.
-    # Root folders have parent_id = NULL, so they need a separate index.
-
     __table_args__ = (
+        # Required as the target of composite foreign keys.
+        UniqueConstraint(
+            "id",
+            "user_id",
+            name="uq_folders_id_user_id",
+        ),
+
+        # Parent folder must belong to the same user.
+        ForeignKeyConstraint(
+            ["parent_id", "user_id"],
+            ["folders.id", "folders.user_id"],
+            ondelete="CASCADE",
+            name="fk_folders_parent_owner",
+        ),
+
+        # Root folders: unique names per user.
         Index(
             "uq_folders_root_name",
             "user_id",
@@ -86,6 +100,8 @@ class Folder(Base):
             unique=True,
             postgresql_where=parent_id.is_(None),
         ),
+
+        # Nested folders: unique names within the same parent.
         Index(
             "uq_folders_nested_name",
             "user_id",
