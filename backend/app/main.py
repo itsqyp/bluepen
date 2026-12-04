@@ -1,9 +1,20 @@
 from fastapi import FastAPI
 
+from app.api.routes import auth
+
+
 app = FastAPI(
     title="BluePen API",
     description="Backend API for the BluePen productivity application.",
     version="1.0.0",
+)
+
+
+# API routers
+app.include_router(
+    auth.router,
+    prefix="/api/v1/auth",
+    tags=["Authentication"],
 )
 
 
