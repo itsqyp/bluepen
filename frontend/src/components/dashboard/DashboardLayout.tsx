@@ -1,0 +1,60 @@
+import { useState } from "react";
+
+import Bubble from "../Bubble";
+import DashboardNavigation from "./DashboardNavigation";
+import type { DashboardSection } from "./DashboardNavigation";
+import ChatbotButton from "./ChatbotButton";
+
+import { AnimatePresence, motion } from "framer-motion";
+
+function DashboardLayout() {
+  const [activeSection, setActiveSection] = useState<DashboardSection>(null);
+
+  const sectionTitles: Record<Exclude<DashboardSection, null>, string> = {
+    tasks: "Task Management",
+    files: "File Management",
+    profile: "Profile Settings",
+  };
+
+  return (
+    <main className="relative min-h-screen w-full overflow-hidden bg-[#030513] px-5 py-10">
+      {/* Existing animated galaxy background */}
+      <Bubble />
+
+      {/* Main dashboard content */}
+      <div className="relative z-10 flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center">
+        <DashboardNavigation
+          activeSection={activeSection}
+          onSelect={setActiveSection}
+        />
+
+        {/* Temporary section placeholder */}
+        <AnimatePresence mode="wait">
+          {activeSection && (
+            <motion.div
+              key={activeSection}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 15 }}
+              transition={{ duration: 0.2 }}
+              className="mt-8 w-full max-w-xl rounded-2xl border border-indigo-300/15 bg-[#090b24]/80 px-6 py-5 text-center shadow-2xl shadow-indigo-950/20 backdrop-blur-xl"
+            >
+              <h2 className="text-lg font-semibold text-white">
+                {sectionTitles[activeSection]}
+              </h2>
+
+              <p className="mt-2 text-sm text-indigo-200/50">
+                This section will be implemented in the next development stage.
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Always-accessible chatbot launcher */}
+      <ChatbotButton />
+    </main>
+  );
+}
+
+export default DashboardLayout;
