@@ -1,5 +1,7 @@
 import uuid
 
+from uuid import UUID
+
 from sqlalchemy import delete, exists, select, update
 from sqlalchemy.orm import Session, aliased
 
@@ -320,3 +322,46 @@ def delete_folder(
     )
 
     db.flush()
+
+
+def list_folders(
+    db: Session,
+    user_id: UUID,
+) -> list[Folder]:
+    """
+    Return all folders belonging to a user.
+
+    Includes both root folders and nested folders.
+    """
+
+    statement = (
+        select(Folder)
+        .where(Folder.user_id == user_id)
+        .order_by(Folder.parent_id, Folder.name)
+    )
+
+    return list(db.scalars(statement).all())
+
+
+def get_folder(
+    db: Session,
+    user_id: UUID,
+    folder_id: UUID,
+) -> Folder:
+    """
+    Retrieve a folder belonging to a specific user.
+
+    Folders owned by other users are treated as nonexistent.
+    """
+
+    statement = select(Folder).where(
+        Folder.id == folder_id,
+        Folder.user_id == user_id,
+    )
+
+    folder = db.scalar(statement)
+
+    if folder is None:
+        raise ResourceNotFoundError("Folder not found.")
+
+    return folder    
