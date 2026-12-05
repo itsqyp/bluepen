@@ -10,10 +10,12 @@ export type LoginFormData = {
 };
 
 type LoginFormProps = {
-  onSubmit: (data: LoginFormData) => void;
+  onSubmit: (data: LoginFormData) => Promise<void>;
+  isLoading: boolean;
+  error: string | null;
 };
 
-function LoginForm({ onSubmit }: LoginFormProps) {
+function LoginForm({ onSubmit, isLoading, error }: LoginFormProps) {
   const {
     register,
     handleSubmit,
@@ -22,7 +24,6 @@ function LoginForm({ onSubmit }: LoginFormProps) {
 
   return (
     <>
-      {/* Login form */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         {/* Email */}
         <div>
@@ -39,7 +40,7 @@ function LoginForm({ onSubmit }: LoginFormProps) {
             <input
               type="email"
               placeholder="Enter your email"
-              autoComplete="email"
+              autoComplete="username"
               {...register("email", {
                 required: "Email is required",
                 pattern: {
@@ -78,13 +79,25 @@ function LoginForm({ onSubmit }: LoginFormProps) {
           </Link>
         </div>
 
+        {/* API error */}
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+          >
+            {error}
+          </div>
+        )}
+
         {/* Sign in */}
         <button
           type="submit"
-          className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white font-semibold shadow-[0_0_28px_rgba(139,92,246,0.35)] hover:shadow-[0_0_45px_rgba(192,132,252,0.5)] hover:scale-[1.02] transition duration-300"
+          disabled={isLoading}
+          className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white font-semibold shadow-[0_0_28px_rgba(139,92,246,0.35)] hover:shadow-[0_0_45px_rgba(192,132,252,0.5)] hover:scale-[1.02] transition duration-300 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
-          Sign In
-          <ArrowRight size={19} />
+          {isLoading ? "Signing in..." : "Sign In"}
+
+          {!isLoading && <ArrowRight size={19} />}
         </button>
       </form>
 

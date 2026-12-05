@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import Bubble from "../components/Bubble";
 
 import AuthCard from "../components/auth/AuthCard";
@@ -6,14 +9,36 @@ import LoginForm from "../components/auth/LoginForm";
 
 import type { LoginFormData } from "../components/auth/LoginForm";
 
-function LoginPage() {
-  const onSubmit = (data: LoginFormData) => {
-    // Temporary handler.
-    console.log("Login submitted:", {
-      email: data.email,
-    });
+import { login } from "../services/authService";
+import { ApiError } from "../services/api";
 
-    alert("Login form submitted successfully!");
+function LoginPage() {
+  const navigate = useNavigate();
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const onSubmit = async (data: LoginFormData) => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      await login({
+        identifier: data.email,
+        password: data.password,
+      });
+
+      // Login successful.
+      navigate("/home", { replace: true });
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError("Unable to connect to the server. Please try again.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -21,14 +46,12 @@ function LoginPage() {
       {/* Galaxy background */}
       <Bubble />
 
-      {/* Login card container */}
+      {/* Login card */}
       <div className="relative z-10 w-full max-w-md">
         <AuthCard>
-          {/* Logo and heading */}
           <AuthHeader />
 
-          {/* Login form */}
-          <LoginForm onSubmit={onSubmit} />
+          <LoginForm onSubmit={onSubmit} isLoading={isLoading} error={error} />
         </AuthCard>
 
         {/* Footer */}
