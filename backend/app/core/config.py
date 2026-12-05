@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     # General file storage
     FILE_STORAGE_DIR: Path = BASE_DIR / "storage" / "files"
     FILE_STORAGE_MAX_SIZE_BYTES: int = 25 * 1024 * 1024  # 25 MB
+
+
+    # Gemini AI configuration
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-2.5-flash"
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
