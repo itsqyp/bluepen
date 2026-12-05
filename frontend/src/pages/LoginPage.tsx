@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import Bubble from "../components/Bubble";
 
@@ -9,11 +9,14 @@ import LoginForm from "../components/auth/LoginForm";
 
 import type { LoginFormData } from "../components/auth/LoginForm";
 
-import { login } from "../services/authService";
+import { useAuth } from "../hooks/useAuth";
 import { ApiError } from "../services/api";
 
 function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const { loginUser } = useAuth();
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,13 +26,14 @@ function LoginPage() {
     setError(null);
 
     try {
-      await login({
+      await loginUser({
         identifier: data.email,
         password: data.password,
       });
 
-      // Login successful.
-      navigate("/home", { replace: true });
+      const destination = location.state?.from?.pathname || "/home";
+
+      navigate(destination, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -43,10 +47,8 @@ function LoginPage() {
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-[#030513] flex items-center justify-center px-5 py-10">
-      {/* Galaxy background */}
       <Bubble />
 
-      {/* Login card */}
       <div className="relative z-10 w-full max-w-md">
         <AuthCard>
           <AuthHeader />
@@ -54,7 +56,6 @@ function LoginPage() {
           <LoginForm onSubmit={onSubmit} isLoading={isLoading} error={error} />
         </AuthCard>
 
-        {/* Footer */}
         <p className="text-center text-indigo-200/40 text-xs mt-6">
           © 2026 Bluepen. All rights reserved.
         </p>

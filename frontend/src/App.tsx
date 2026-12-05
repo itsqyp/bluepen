@@ -4,24 +4,34 @@ import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+import { AuthProvider } from "./contexts/AuthContext";
+
 import "./App.css";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Default route */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Default route */}
+          <Route path="/" element={<Navigate to="/home" replace />} />
 
-        {/* Authentication */}
-        <Route path="/login" element={<LoginPage />} />
+          {/* Public routes */}
+          <Route path="/login" element={<LoginPage />} />
 
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-        {/* Application */}
-        <Route path="/home" element={<HomePage />} />
-      </Routes>
-    </BrowserRouter>
+          {/* Protected routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/home" element={<HomePage />} />
+          </Route>
+
+          {/* Unknown routes */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
