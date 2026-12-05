@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI
 
-from app.api.routes import auth, profile, tasks
+from app.api.routes import auth, profile, tasks, recurrence
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
@@ -41,6 +41,12 @@ app.include_router(
     tasks.router,
     prefix="/api/v1/tasks",
     tags=["Tasks"],
+)
+
+app.include_router(
+    recurrence.router,
+    prefix="/api/v1",
+    tags=["Task Recurrence"],
 )
 
 
