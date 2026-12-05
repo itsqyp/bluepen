@@ -1,31 +1,59 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useForm } from "react-hook-form";
 
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
-import { Mail, ArrowLeft, Sparkles, Send } from 'lucide-react'
-import { motion } from 'framer-motion'
-import Bubble from '../components/Bubble'
+import {
+  Mail,
+  ArrowLeft,
+  Sparkles,
+  Send,
+  Loader2,
+  CheckCircle2,
+} from "lucide-react";
+
+import { motion } from "framer-motion";
+
+import Bubble from "../components/Bubble";
+import { forgotPassword } from "../services/authService";
 
 type ForgotPasswordFormData = {
-  email: string
-}
+  email: string;
+};
 
 function ForgotPasswordPage() {
-  const [submitted, setSubmitted] = useState(false)
+  const [submitted, setSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState("");
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ForgotPasswordFormData>()
+  } = useForm<ForgotPasswordFormData>();
 
-  const onSubmit = (data: ForgotPasswordFormData) => {
-    console.log('Reset password request:', data.email)
-    setSubmitted(true)
-  }
+  const onSubmit = async (data: ForgotPasswordFormData) => {
+    setIsLoading(true);
+    setApiError("");
+
+    try {
+      await forgotPassword({
+        email: data.email.trim().toLowerCase(),
+      });
+
+      setSubmitted(true);
+    } catch (error) {
+      setApiError(
+        error instanceof Error
+          ? error.message
+          : "Unable to process your request. Please try again.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#050817] flex items-center justify-center px-4 py-10">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#050817] px-4 py-10">
       <Bubble />
 
       <motion.div
@@ -39,25 +67,35 @@ function ForgotPasswordPage() {
             <Sparkles size={28} />
           </div>
 
-          <h1 className="text-3xl font-bold text-white">
-            Forgot Password?
-          </h1>
+          <h1 className="text-3xl font-bold text-white">Forgot Password?</h1>
 
           <p className="mt-3 text-sm leading-6 text-indigo-100/60">
-            No worries! Enter your email address and we'll help you reset your password.
+            No worries! Enter your email address and we'll help you reset your
+            password.
           </p>
         </div>
 
         {submitted ? (
-          <div className="text-center">
-            <div className="mb-4 text-4xl">✉️</div>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center"
+          >
+            <div className="mb-5 flex justify-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-500/15">
+                <CheckCircle2 size={36} className="text-green-400" />
+              </div>
+            </div>
+
             <h2 className="text-xl font-semibold text-white">
               Request received!
             </h2>
-            <p className="mt-3 text-sm text-indigo-100/60">
-              If this were connected to a backend, a reset link could be sent to your email.
+
+            <p className="mt-3 text-sm leading-6 text-indigo-100/60">
+              If an account with that email exists, a password-reset link will
+              be sent to your inbox. Please also check your spam folder.
             </p>
-          </div>
+          </motion.div>
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div>
@@ -65,17 +103,20 @@ function ForgotPasswordPage() {
                 Email Address
               </label>
 
-              <div className="flex items-center gap-3 rounded-xl border border-indigo-300/20 bg-black/20 px-4 py-3 focus-within:border-indigo-400">
+              <div className="flex items-center gap-3 rounded-xl border border-indigo-300/20 bg-black/20 px-4 py-3 transition focus-within:border-indigo-400">
                 <Mail size={18} className="text-indigo-300" />
+
                 <input
                   type="email"
                   placeholder="Enter your email"
-                  className="w-full bg-transparent text-white outline-none placeholder:text-indigo-100/30"
-                  {...register('email', {
-                    required: 'Email is required',
+                  autoComplete="email"
+                  disabled={isLoading}
+                  className="w-full bg-transparent text-white outline-none placeholder:text-indigo-100/30 disabled:opacity-50"
+                  {...register("email", {
+                    required: "Email is required",
                     pattern: {
                       value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                      message: 'Please enter a valid email',
+                      message: "Please enter a valid email",
                     },
                   })}
                 />
@@ -88,12 +129,28 @@ function ForgotPasswordPage() {
               )}
             </div>
 
+            {apiError && (
+              <div className="rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3">
+                <p className="text-sm text-red-300">{apiError}</p>
+              </div>
+            )}
+
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 py-3 font-semibold text-white transition hover:opacity-90"
+              disabled={isLoading}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 py-3 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Send Reset Link
-              <Send size={17} />
+              {isLoading ? (
+                <>
+                  Sending...
+                  <Loader2 size={17} className="animate-spin" />
+                </>
+              ) : (
+                <>
+                  Send Reset Link
+                  <Send size={17} />
+                </>
+              )}
             </button>
           </form>
         )}
@@ -107,7 +164,7 @@ function ForgotPasswordPage() {
         </Link>
       </motion.div>
     </div>
-  )
+  );
 }
 
-export default ForgotPasswordPage
+export default ForgotPasswordPage;
