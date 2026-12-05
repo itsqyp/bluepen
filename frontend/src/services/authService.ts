@@ -33,3 +33,45 @@ export async function register(
     body: JSON.stringify(data),
   });
 }
+
+// ---------------------------------------------------------
+// Password Reset
+// ---------------------------------------------------------
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface ForgotPasswordResponse {
+  message: string;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  new_password: string;
+}
+
+export interface ResetPasswordResponse {
+  message: string;
+}
+
+export async function forgotPassword(
+  data: ForgotPasswordRequest,
+): Promise<ForgotPasswordResponse> {
+  return apiRequest<ForgotPasswordResponse>(
+    `${AUTH_ENDPOINT}/forgot-password`,
+    {
+      method: "POST",
+      body: JSON.stringify(data),
+    },
+  );
+}
+
+export async function resetPassword(
+  data: ResetPasswordRequest,
+): Promise<ResetPasswordResponse> {
+  return apiRequest<ResetPasswordResponse>(`${AUTH_ENDPOINT}/reset-password`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
