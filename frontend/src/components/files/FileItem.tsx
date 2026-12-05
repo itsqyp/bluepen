@@ -7,9 +7,16 @@ interface FileItemProps {
   onDownload: (file: FileType) => void;
 }
 
+const FILE_ICONS = {
+  image: FileImage,
+  text: FileText,
+  archive: FileArchive,
+  default: File,
+};
+
 function getFileIcon(mimeType: string) {
   if (mimeType.startsWith("image/")) {
-    return FileImage;
+    return FILE_ICONS.image;
   }
 
   if (
@@ -17,7 +24,7 @@ function getFileIcon(mimeType: string) {
     mimeType.includes("text") ||
     mimeType.includes("document")
   ) {
-    return FileText;
+    return FILE_ICONS.text;
   }
 
   if (
@@ -25,10 +32,10 @@ function getFileIcon(mimeType: string) {
     mimeType.includes("compressed") ||
     mimeType.includes("archive")
   ) {
-    return FileArchive;
+    return FILE_ICONS.archive;
   }
 
-  return File;
+  return FILE_ICONS.default;
 }
 
 function formatFileSize(bytes: number): string {
@@ -49,12 +56,12 @@ function formatDate(date: string): string {
 }
 
 export default function FileItem({ file, onDownload }: FileItemProps) {
-  const Icon = getFileIcon(file.mime_type);
+  const icon = getFileIcon(file.mime_type);
 
   return (
     <div className="group flex items-center gap-3 rounded-xl border border-indigo-300/10 bg-indigo-950/20 p-4 transition duration-200 hover:border-indigo-300/30 hover:bg-indigo-900/30">
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-indigo-300/15 bg-indigo-500/10 text-indigo-300">
-        <Icon size={21} />
+        {icon({ size: 21 })}
       </div>
 
       <div className="min-w-0 flex-1">
