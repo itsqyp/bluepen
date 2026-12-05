@@ -174,3 +174,29 @@ class OccurrenceResponse(BaseModel):
     completed_at: datetime | None
 
     created_at: datetime
+
+
+
+
+
+class OccurrenceGenerationRequest(BaseModel):
+    start_date: date
+    end_date: date
+
+    @model_validator(mode="after")
+    def validate_date_range(self):
+        if self.end_date < self.start_date:
+            raise ValueError(
+                "End date cannot be earlier than start date."
+            )
+
+        if (self.end_date - self.start_date).days > 366:
+            raise ValueError(
+                "Occurrence generation is limited to 366 days."
+            )
+
+        return self
+
+
+class OccurrenceStatusUpdateRequest(BaseModel):
+    status: TaskStatus    
