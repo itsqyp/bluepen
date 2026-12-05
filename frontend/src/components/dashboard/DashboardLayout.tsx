@@ -7,15 +7,9 @@ import ChatbotButton from "./ChatbotButton";
 
 import { AnimatePresence, motion } from "framer-motion";
 import TaskPanel from "../tasks/TaskPanel";
-
+import FileExplorer from "../files/FileExplorer";
 function DashboardLayout() {
   const [activeSection, setActiveSection] = useState<DashboardSection>(null);
-
-  const sectionTitles: Record<Exclude<DashboardSection, null>, string> = {
-    tasks: "Task Management",
-    files: "File Management",
-    profile: "Profile Settings",
-  };
 
   return (
     <main className="relative min-h-screen w-full overflow-hidden bg-[#030513] px-5 py-10">
@@ -35,18 +29,29 @@ function DashboardLayout() {
             <TaskPanel onClose={() => setActiveSection(null)} />
           )}
 
-          {activeSection && activeSection !== "tasks" && (
+          {activeSection === "files" && (
             <motion.div
-              key={activeSection}
+              key="files"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 15 }}
+              transition={{ duration: 0.2 }}
+              className="mt-8 w-full max-w-6xl rounded-2xl border border-indigo-300/15 bg-[#090b24]/80 p-5 shadow-2xl shadow-indigo-950/20 backdrop-blur-xl sm:p-7"
+            >
+              <FileExplorer />
+            </motion.div>
+          )}
+
+          {activeSection === "profile" && (
+            <motion.div
+              key="profile"
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 15 }}
               transition={{ duration: 0.2 }}
               className="mt-8 w-full max-w-xl rounded-2xl border border-indigo-300/15 bg-[#090b24]/80 px-6 py-5 text-center shadow-2xl shadow-indigo-950/20 backdrop-blur-xl"
             >
-              <h2 className="text-lg font-semibold text-white">
-                {sectionTitles[activeSection]}
-              </h2>
+              <h2 className="text-lg font-semibold text-white">Profile</h2>
 
               <p className="mt-2 text-sm text-indigo-200/50">
                 This section will be implemented in the next development stage.
