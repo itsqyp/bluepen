@@ -7,6 +7,7 @@ import {
   AlertCircle,
   FolderPlus,
   Upload,
+  X,
 } from "lucide-react";
 
 import type { FileItem as FileType, Folder } from "../../types/file";
@@ -16,14 +17,19 @@ import { getFiles, getFolders, downloadFile } from "../../services/fileService";
 import FolderBreadcrumbs from "./FolderBreadcrumbs";
 import FolderItem from "./FolderItem";
 import FileItem from "./FileItem";
-
 import FolderForm from "./FolderForm";
 import FileUpload from "./FileUpload";
 
-export default function FileExplorer() {
+interface FileExplorerProps {
+  onClose: () => void;
+}
+
+export default function FileExplorer({ onClose }: FileExplorerProps) {
   const [isFolderFormOpen, setIsFolderFormOpen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+
   const [refreshKey, setRefreshKey] = useState(0);
+
   const [folders, setFolders] = useState<Folder[]>([]);
   const [files, setFiles] = useState<FileType[]>([]);
 
@@ -33,7 +39,7 @@ export default function FileExplorer() {
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Load all folder metadata.
+  // Load folders and refresh them after folder operations.
   useEffect(() => {
     let cancelled = false;
 
@@ -58,7 +64,7 @@ export default function FileExplorer() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshKey]);
 
   // Load files whenever the current folder changes.
   useEffect(() => {
@@ -93,35 +99,9 @@ export default function FileExplorer() {
     };
   }, [currentFolderId, refreshKey]);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const fetchFolders = async () => {
-      try {
-        const result = await getFolders();
-
-        if (!cancelled) {
-          setFolders(result);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : "Unable to load folders.",
-          );
-        }
-      }
-    };
-
-    void fetchFolders();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [refreshKey]);
-
   const refreshExplorer = () => {
-    setRefreshKey((previous) => previous + 1);
     setIsLoading(true);
+    setRefreshKey((previous) => previous + 1);
   };
 
   const navigateToFolder = useCallback((folderId: string | null) => {
@@ -155,28 +135,8 @@ export default function FileExplorer() {
   return (
     <div className="w-full space-y-6">
       {/* Header */}
-
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setIsFolderFormOpen(true)}
-          className="flex items-center gap-2 rounded-xl border border-indigo-300/20 bg-indigo-500/10 px-4 py-3 text-sm font-medium text-indigo-100 transition hover:bg-indigo-500/20"
-        >
-          <FolderPlus size={17} />
-          New Folder
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setIsUploadOpen(true)}
-          className="flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-3 text-sm font-medium text-white transition hover:bg-indigo-400"
-        >
-          <Upload size={17} />
-          Upload File
-        </button>
-      </div>
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-        <div>
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-300/15 bg-indigo-500/10 text-indigo-300">
               <FolderOpen size={22} />
@@ -190,22 +150,54 @@ export default function FileExplorer() {
               </p>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            title="Close File Explorer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-300/15 bg-indigo-500/10 text-indigo-200/60 transition hover:bg-red-500/15 hover:text-red-300"
+          >
+            <X size={20} />
+          </button>
         </div>
 
-        {/* Search */}
-        <div className="relative w-full sm:max-w-xs">
-          <Search
-            size={17}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-indigo-200/40"
-          />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* Search */}
+          <div className="relative w-full sm:max-w-xs">
+            <Search
+              size={17}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-indigo-200/40"
+            />
 
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search this folder..."
-            className="w-full rounded-xl border border-indigo-300/15 bg-[#090b24]/70 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-indigo-200/30 focus:border-indigo-400/50"
-          />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search this folder..."
+              className="w-full rounded-xl border border-indigo-300/15 bg-[#090b24]/70 py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-indigo-200/30 focus:border-indigo-400/50"
+            />
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setIsFolderFormOpen(true)}
+              className="flex items-center gap-2 rounded-xl border border-indigo-300/20 bg-indigo-500/10 px-4 py-3 text-sm font-medium text-indigo-100 transition hover:bg-indigo-500/20"
+            >
+              <FolderPlus size={17} />
+              New Folder
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsUploadOpen(true)}
+              className="flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-3 text-sm font-medium text-white transition hover:bg-indigo-400"
+            >
+              <Upload size={17} />
+              Upload File
+            </button>
+          </div>
         </div>
       </div>
 
@@ -289,6 +281,7 @@ export default function FileExplorer() {
         </div>
       )}
 
+      {/* Folder creation modal */}
       {isFolderFormOpen && (
         <FolderForm
           parentId={currentFolderId}
@@ -297,6 +290,7 @@ export default function FileExplorer() {
         />
       )}
 
+      {/* File upload modal */}
       {isUploadOpen && (
         <FileUpload
           folderId={currentFolderId}

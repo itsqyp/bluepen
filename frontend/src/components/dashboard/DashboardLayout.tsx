@@ -32,16 +32,17 @@ function DashboardLayout() {
           {activeSection === "files" && (
             <motion.div
               key="files"
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="mt-8 w-full max-w-6xl rounded-2xl border border-indigo-300/15 bg-[#090b24]/80 p-5 shadow-2xl shadow-indigo-950/20 backdrop-blur-xl sm:p-7"
+              className="fixed inset-0 z-40 overflow-y-auto bg-[#030513]/95 px-5 py-8 backdrop-blur-xl"
             >
-              <FileExplorer />
+              <div className="mx-auto w-full max-w-6xl rounded-2xl border border-indigo-300/15 bg-[#090b24]/90 p-5 shadow-2xl shadow-indigo-950/20 sm:p-7">
+                <FileExplorer onClose={() => setActiveSection(null)} />
+              </div>
             </motion.div>
           )}
-
           {activeSection === "profile" && (
             <motion.div
               key="profile"
