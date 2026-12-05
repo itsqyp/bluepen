@@ -8,6 +8,7 @@ from app.models.task import (
 
 from app.models.folder import Folder
 from app.models.file import File
+from app.models.password_reset_token import PasswordResetToken
 
 
 __all__ = [
@@ -17,4 +18,5 @@ __all__ = [
     "TaskOccurrence",
     "Folder",
     "File",
+    "PasswordResetToken",
 ]
