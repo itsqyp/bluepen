@@ -14,7 +14,7 @@ import hashlib
 from pathlib import PurePath
 
 from app.storage.file_storage import get_file_storage
-
+from app.core.config import settings
 
 def _lock_user(db: Session, user_id: uuid.UUID) -> None:
     """Lock and validate the file owner's user row."""
