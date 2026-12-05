@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI
 
-from app.api.routes import auth, profile, tasks, recurrence
+from app.api.routes import auth, profile, tasks, recurrence, folders
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
@@ -49,6 +49,11 @@ app.include_router(
     tags=["Task Recurrence"],
 )
 
+app.include_router(
+    folders.router,
+    prefix="/api/v1/folders",
+    tags=["Folders"],
+)
 
 @app.get("/", tags=["Health"])
 async def root():
