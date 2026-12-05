@@ -6,6 +6,7 @@ import type { DashboardSection } from "./DashboardNavigation";
 import ChatbotButton from "./ChatbotButton";
 
 import { AnimatePresence, motion } from "framer-motion";
+import TaskPanel from "../tasks/TaskPanel";
 
 function DashboardLayout() {
   const [activeSection, setActiveSection] = useState<DashboardSection>(null);
@@ -30,7 +31,11 @@ function DashboardLayout() {
 
         {/* Temporary section placeholder */}
         <AnimatePresence mode="wait">
-          {activeSection && (
+          {activeSection === "tasks" && (
+            <TaskPanel onClose={() => setActiveSection(null)} />
+          )}
+
+          {activeSection && activeSection !== "tasks" && (
             <motion.div
               key={activeSection}
               initial={{ opacity: 0, y: 15 }}
