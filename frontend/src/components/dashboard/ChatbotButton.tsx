@@ -65,19 +65,37 @@ function ChatbotButton() {
     };
   }, []);
 
-  // Speak assistant responses using the browser's speech synthesis.
+  // Speak assistant responses using Microsoft Jenny's natural voice.
   const speakMessage = (text: string) => {
     if (!isSpeakingEnabled || !("speechSynthesis" in window)) return;
 
-    window.speechSynthesis.cancel();
+    const speech = window.speechSynthesis;
+
+    // Stop any previous speech.
+    speech.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
 
-    utterance.rate = 1;
-    utterance.pitch = 1.1;
-    utterance.volume = 1;
+    // Select Microsoft Jenny (Natural).
+    const jennyVoice = speech
+      .getVoices()
+      .find(
+        (voice) =>
+          voice.name.startsWith("Microsoft Jenny Online (Natural)") &&
+          voice.lang === "en-US",
+      );
 
-    window.speechSynthesis.speak(utterance);
+    if (jennyVoice) {
+      utterance.voice = jennyVoice;
+    }
+
+    // FaZa's voice settings.
+    utterance.lang = "en-US";
+    utterance.pitch = 1.05;
+    utterance.rate = 1.0;
+    utterance.volume = 1.0;
+
+    speech.speak(utterance);
   };
 
   // Fetch daily briefing.
