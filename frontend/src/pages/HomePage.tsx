@@ -1,11 +1,7 @@
-import Modal from "../components/Modal";
+import DashboardLayout from "../components/dashboard/DashboardLayout";
 
 function HomePage() {
-  return (
-    <div>
-      <Modal />
-    </div>
-  );
+  return <DashboardLayout />;
 }
 
 export default HomePage;
