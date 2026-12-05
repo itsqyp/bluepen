@@ -48,22 +48,6 @@ function DashboardLayout() {
           {activeSection === "profile" && (
             <motion.div
               key="profile"
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 15 }}
-              transition={{ duration: 0.2 }}
-              className="mt-8 w-full max-w-xl rounded-2xl border border-indigo-300/15 bg-[#090b24]/80 px-6 py-5 text-center shadow-2xl shadow-indigo-950/20 backdrop-blur-xl"
-            >
-              <h2 className="text-lg font-semibold text-white">Profile</h2>
-
-              <p className="mt-2 text-sm text-indigo-200/50">
-                This section will be implemented in the next development stage.
-              </p>
-            </motion.div>
-          )}
-          {activeSection === "profile" && (
-            <motion.div
-              key="profile"
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
