@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI
 
-from app.api.routes import auth, profile
+from app.api.routes import auth, profile, tasks
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
@@ -35,6 +35,12 @@ app.include_router(
     profile.router,
     prefix="/api/v1/profile",
     tags=["Profile"],
+)
+
+app.include_router(
+    tasks.router,
+    prefix="/api/v1/tasks",
+    tags=["Tasks"],
 )
 
 
