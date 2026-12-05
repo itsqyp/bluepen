@@ -8,6 +8,8 @@ import ChatbotButton from "./ChatbotButton";
 import { AnimatePresence, motion } from "framer-motion";
 import TaskPanel from "../tasks/TaskPanel";
 import FileExplorer from "../files/FileExplorer";
+
+import ProfilePanel from "../profile/ProfilePanel";
 function DashboardLayout() {
   const [activeSection, setActiveSection] = useState<DashboardSection>(null);
 
@@ -57,6 +59,20 @@ function DashboardLayout() {
               <p className="mt-2 text-sm text-indigo-200/50">
                 This section will be implemented in the next development stage.
               </p>
+            </motion.div>
+          )}
+          {activeSection === "profile" && (
+            <motion.div
+              key="profile"
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-40 overflow-y-auto bg-[#030513]/95 px-5 py-8 backdrop-blur-xl"
+            >
+              <div className="mx-auto w-full max-w-4xl rounded-2xl border border-indigo-300/15 bg-[#090b24]/90 p-5 shadow-2xl shadow-indigo-950/20 sm:p-7">
+                <ProfilePanel onClose={() => setActiveSection(null)} />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
