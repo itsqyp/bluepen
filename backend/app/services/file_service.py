@@ -10,6 +10,10 @@ from app.services.exceptions import (
     InvalidOperationError,
     ResourceNotFoundError,
 )
+import hashlib
+from pathlib import PurePath
+
+from app.storage.file_storage import get_file_storage
 
 
 def _lock_user(db: Session, user_id: uuid.UUID) -> None:
@@ -229,3 +233,178 @@ def delete_file(
     db.flush()
 
     return storage_provider, storage_key
+
+
+def list_files(
+    db: Session,
+    user_id: uuid.UUID,
+    folder_id: uuid.UUID | None = None,
+    include_all: bool = False,
+) -> list[File]:
+    """
+    List files belonging to a user.
+
+    By default, returns files in the root directory.
+    Set include_all=True to return files from all folders.
+    """
+
+    statement = select(File).where(
+        File.user_id == user_id,
+    )
+
+    if not include_all:
+        statement = statement.where(
+            File.folder_id == folder_id,
+        )
+
+    statement = statement.order_by(File.created_at.desc())
+
+    return list(db.scalars(statement).all())
+
+
+def get_file(
+    db: Session,
+    user_id: uuid.UUID,
+    file_id: uuid.UUID,
+) -> File:
+    """
+    Retrieve file metadata belonging to a specific user.
+    """
+
+    return _get_owned_file(
+        db=db,
+        file_id=file_id,
+        user_id=user_id,
+    )
+
+
+def save_file_content(
+    content: bytes,
+    original_filename: str,
+) -> tuple[str, str, int, str]:
+    """
+    Save physical file content.
+
+    Returns:
+        storage_key
+        storage_provider
+        file_size_bytes
+        checksum_sha256
+    """
+
+    if not isinstance(content, bytes):
+        raise InvalidOperationError("File content must be bytes.")
+
+    file_size = len(content)
+
+    if file_size == 0:
+        raise InvalidOperationError("Empty files cannot be uploaded.")
+
+    if file_size > settings.FILE_STORAGE_MAX_SIZE_BYTES:
+        raise InvalidOperationError("File exceeds the maximum upload size.")
+
+    filename = PurePath(
+        original_filename.replace("\\", "/")
+    ).name.strip()
+
+    if not filename or filename in {".", ".."}:
+        raise InvalidOperationError("Invalid filename.")
+
+    extension = PurePath(filename).suffix.lower()
+
+    if len(filename) > 255:
+        raise InvalidOperationError("Filename cannot exceed 255 characters.")
+
+    storage = get_file_storage()
+
+    try:
+        stored_object = storage.save(
+            content=content,
+            extension=extension,
+        )
+    except (OSError, ValueError, TypeError) as exc:
+        raise InvalidOperationError(
+            f"File could not be stored: {exc}"
+        ) from exc
+
+    checksum = hashlib.sha256(content).hexdigest()
+
+    return (
+        stored_object.key,
+        storage.PROVIDER_NAME,
+        file_size,
+        checksum,
+    )
+
+
+def register_uploaded_file(
+    db: Session,
+    user_id: uuid.UUID,
+    content: bytes,
+    original_filename: str,
+    mime_type: str,
+    folder_id: uuid.UUID | None = None,
+) -> File:
+    """
+    Store physical content and register its database metadata.
+
+    If metadata registration fails before the transaction commits,
+    the newly stored physical file is removed.
+
+    The API layer remains responsible for committing the transaction.
+    """
+
+    storage_key, provider, file_size, checksum = save_file_content(
+        content=content,
+        original_filename=original_filename,
+    )
+
+    try:
+        file = register_file(
+            db=db,
+            user_id=user_id,
+            original_filename=PurePath(
+                original_filename.replace("\\", "/")
+            ).name.strip(),
+            storage_key=storage_key,
+            storage_provider=provider,
+            mime_type=mime_type,
+            file_size_bytes=file_size,
+            folder_id=folder_id,
+            checksum_sha256=checksum,
+        )
+
+        return file
+
+    except Exception:
+        get_file_storage().delete(storage_key)
+        raise
+
+
+def get_file_storage_path(
+    file: File,
+):
+    """
+    Resolve a local stored file for downloading.
+
+    Only the local provider is supported at this stage.
+    """
+
+    if file.storage_provider != "local":
+        raise InvalidOperationError(
+            "Unsupported storage provider."
+        )
+
+    storage = get_file_storage()
+
+    try:
+        path = storage.get_path(file.storage_key)
+    except ValueError as exc:
+        raise InvalidOperationError(
+            "Invalid stored file reference."
+        ) from exc
+
+    if not path.is_file():
+        raise ResourceNotFoundError("Stored file not found.")
+
+    return path
