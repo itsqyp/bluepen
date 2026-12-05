@@ -17,3 +17,14 @@ export interface User {
   is_email_verified: boolean;
   created_at: string;
 }
+
+export interface RegisterRequest {
+  username: string;
+  email: string;
+  password: string;
+}
+
+export interface RegisterResponse {
+  message: string;
+  user: User;
+}
