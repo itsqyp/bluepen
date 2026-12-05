@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, String, Uuid, func, text
+from sqlalchemy import Boolean, DateTime, String, Uuid, func, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -62,7 +62,10 @@ class User(Base):
         nullable=True,
     )
 
-    last_briefing_content = Column(Text, nullable=True)
+    last_briefing_content: Mapped[str | None] = mapped_column(
+    Text,
+    nullable=True,
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
