@@ -1,19 +1,28 @@
 import { useState } from "react";
+
 import { Eye, EyeOff, Lock } from "lucide-react";
+
 import type { UseFormRegisterReturn } from "react-hook-form";
 
 type PasswordInputProps = {
   registration: UseFormRegisterReturn;
   error?: string;
+  label?: string;
+  placeholder?: string;
 };
 
-function PasswordInput({ registration, error }: PasswordInputProps) {
+function PasswordInput({
+  registration,
+  error,
+  label = "Password",
+  placeholder = "Enter your password",
+}: PasswordInputProps) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
     <div>
       <label className="block text-sm font-medium text-indigo-100 mb-2">
-        Password
+        {label}
       </label>
 
       <div className="relative">
@@ -24,7 +33,10 @@ function PasswordInput({ registration, error }: PasswordInputProps) {
 
         <input
           type={showPassword ? "text" : "password"}
-          placeholder="Enter your password"
+          placeholder={placeholder}
+          autoComplete={
+            label === "Confirm Password" ? "new-password" : "current-password"
+          }
           {...registration}
           className="w-full pl-12 pr-12 py-3.5 rounded-xl bg-[#141431]/80 border border-indigo-300/20 text-white placeholder-indigo-200/40 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-500/20 transition duration-300"
         />
