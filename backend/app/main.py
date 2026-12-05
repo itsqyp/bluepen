@@ -5,11 +5,25 @@ from app.api.routes import auth, profile, tasks, recurrence, folders, files, ass
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
-
+from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI(
     title="BluePen API",
     description="Backend API for the BluePen productivity application.",
     version="1.0.0",
+)
+
+# CORS configuration
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 

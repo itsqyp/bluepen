@@ -6,6 +6,7 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import { AuthProvider } from "./contexts/AuthContext";
+import CreateAccountPage from "./pages/CreateAccountPage";
 
 import "./App.css";
 
@@ -19,7 +20,7 @@ function App() {
 
           {/* Public routes */}
           <Route path="/login" element={<LoginPage />} />
-
+          <Route path="/signup" element={<CreateAccountPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
           {/* Protected routes */}
