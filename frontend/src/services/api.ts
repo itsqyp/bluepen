@@ -63,3 +63,36 @@ export async function apiRequest<T>(
 
   return response.json() as Promise<T>;
 }
+
+export async function apiDownload(endpoint: string): Promise<Blob> {
+  const token = localStorage.getItem("access_token");
+
+  const headers = new Headers();
+
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method: "GET",
+    headers,
+  });
+
+  if (!response.ok) {
+    let message = "Unable to download the file.";
+
+    try {
+      const errorData = await response.json();
+
+      if (typeof errorData.detail === "string") {
+        message = errorData.detail;
+      }
+    } catch {
+      // Keep the default error message.
+    }
+
+    throw new ApiError(message, response.status);
+  }
+
+  return response.blob();
+}
