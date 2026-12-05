@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { FolderOpen, LoaderCircle, Search, AlertCircle } from "lucide-react";
+import {
+  FolderOpen,
+  LoaderCircle,
+  Search,
+  AlertCircle,
+  FolderPlus,
+  Upload,
+} from "lucide-react";
 
 import type { FileItem as FileType, Folder } from "../../types/file";
 
@@ -10,7 +17,13 @@ import FolderBreadcrumbs from "./FolderBreadcrumbs";
 import FolderItem from "./FolderItem";
 import FileItem from "./FileItem";
 
+import FolderForm from "./FolderForm";
+import FileUpload from "./FileUpload";
+
 export default function FileExplorer() {
+  const [isFolderFormOpen, setIsFolderFormOpen] = useState(false);
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [files, setFiles] = useState<FileType[]>([]);
 
@@ -78,7 +91,38 @@ export default function FileExplorer() {
     return () => {
       cancelled = true;
     };
-  }, [currentFolderId]);
+  }, [currentFolderId, refreshKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchFolders = async () => {
+      try {
+        const result = await getFolders();
+
+        if (!cancelled) {
+          setFolders(result);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Unable to load folders.",
+          );
+        }
+      }
+    };
+
+    void fetchFolders();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshKey]);
+
+  const refreshExplorer = () => {
+    setRefreshKey((previous) => previous + 1);
+    setIsLoading(true);
+  };
 
   const navigateToFolder = useCallback((folderId: string | null) => {
     setIsLoading(true);
@@ -111,7 +155,27 @@ export default function FileExplorer() {
   return (
     <div className="w-full space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setIsFolderFormOpen(true)}
+          className="flex items-center gap-2 rounded-xl border border-indigo-300/20 bg-indigo-500/10 px-4 py-3 text-sm font-medium text-indigo-100 transition hover:bg-indigo-500/20"
+        >
+          <FolderPlus size={17} />
+          New Folder
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsUploadOpen(true)}
+          className="flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-3 text-sm font-medium text-white transition hover:bg-indigo-400"
+        >
+          <Upload size={17} />
+          Upload File
+        </button>
+      </div>
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-300/15 bg-indigo-500/10 text-indigo-300">
@@ -223,6 +287,22 @@ export default function FileExplorer() {
             </section>
           )}
         </div>
+      )}
+
+      {isFolderFormOpen && (
+        <FolderForm
+          parentId={currentFolderId}
+          onClose={() => setIsFolderFormOpen(false)}
+          onCreated={refreshExplorer}
+        />
+      )}
+
+      {isUploadOpen && (
+        <FileUpload
+          folderId={currentFolderId}
+          onClose={() => setIsUploadOpen(false)}
+          onUploaded={refreshExplorer}
+        />
       )}
     </div>
   );
