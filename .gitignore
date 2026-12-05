@@ -57,5 +57,6 @@ backend/storage/uploads/
 .DS_Store
 Thumbs.db
 
-# User uploads
-storage/
+# Uploaded files
+backend/storage/files/
+backend/storage/profile-pictures/
