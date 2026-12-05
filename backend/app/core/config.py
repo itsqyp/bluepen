@@ -14,7 +14,9 @@ class Settings(BaseSettings):
     DEBUG: bool = True
 
     DATABASE_URL: str
-
+    # General file storage
+    FILE_STORAGE_DIR: Path = BASE_DIR / "storage" / "files"
+    FILE_STORAGE_MAX_SIZE_BYTES: int = 25 * 1024 * 1024  # 25 MB
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
@@ -31,6 +33,8 @@ class Settings(BaseSettings):
         case_sensitive=False,
         extra="ignore",
     )
+
+
 
 
 settings = Settings()
