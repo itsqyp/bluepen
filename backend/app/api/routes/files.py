@@ -12,7 +12,8 @@ from fastapi import (
     UploadFile,
     status,
 )
-from fastapi.responses import FileResponse as FastAPIFileResponse
+from fastapi.responses import StreamingResponse
+from urllib.parse import quote
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -105,7 +106,7 @@ async def upload_file(
         if storage_key:
             try:
                 get_file_storage().delete(storage_key)
-            except OSError:
+            except Exception:
                 logger.exception(
                     "Could not clean up uploaded file after database failure."
                 )
@@ -121,7 +122,7 @@ async def upload_file(
         if storage_key:
             try:
                 get_file_storage().delete(storage_key)
-            except OSError:
+            except Exception:
                 logger.exception(
                     "Could not clean up uploaded file after upload failure."
                 )
@@ -229,14 +230,13 @@ def move_file(
             detail="File could not be moved.",
         ) from exc
 
-
 # ---------------------------------------------------------
 # DOWNLOAD FILE
 # ---------------------------------------------------------
 
 @router.get(
     "/{file_id}/download",
-    response_class=FastAPIFileResponse,
+    response_class=StreamingResponse,
 )
 def download_file(
     file_id: UUID,
@@ -250,13 +250,18 @@ def download_file(
             file_id=file_id,
         )
 
-        path = file_service.get_file_storage_path(file)
+        content = file_service.get_file_content(file)
 
-        return FastAPIFileResponse(
-            path=path,
-            filename=file.original_filename,
+        return StreamingResponse(
+            iter([content]),
             media_type="application/octet-stream",
-            content_disposition_type="attachment",
+            headers={
+                "Content-Disposition": (
+                    f"attachment; filename*=UTF-8''"
+                    f"{quote(file.original_filename, safe='')}"
+                ),
+                "Content-Length": str(len(content)),
+            },
         )
 
     except ResourceNotFoundError as exc:
@@ -269,12 +274,6 @@ def download_file(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
-        ) from exc
-
-    except FileNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Stored file not found.",
         ) from exc
 
 
@@ -300,14 +299,25 @@ def delete_file(
 
         db.commit()
 
-        # Delete the physical file after metadata is committed.
-        if storage_provider == "local":
+        # Delete the physical object after metadata is committed.
+        if storage_provider == settings.STORAGE_PROVIDER.lower():
             try:
                 get_file_storage().delete(storage_key)
-            except OSError:
+
+            except Exception:
                 logger.exception(
-                    "Database record was deleted, but physical file cleanup failed."
+                    "Database record was deleted, but physical file "
+                    "cleanup failed."
                 )
+
+        else:
+            logger.error(
+                "File metadata was deleted, but storage cleanup was "
+                "skipped because the configured provider does not "
+                "match the file's recorded provider. "
+                "Recorded provider: %s",
+                storage_provider,
+            )
 
         return Response(
             status_code=status.HTTP_204_NO_CONTENT
@@ -315,6 +325,7 @@ def delete_file(
 
     except ResourceNotFoundError as exc:
         db.rollback()
+
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),
@@ -322,6 +333,7 @@ def delete_file(
 
     except IntegrityError as exc:
         db.rollback()
+
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="File could not be deleted.",
