@@ -18,6 +18,12 @@ origins = [
     "http://127.0.0.1:5173",
 ]
 
+# Add the configured frontend URL.
+frontend_origin = settings.FRONTEND_BASE_URL.rstrip("/")
+
+if frontend_origin not in origins:
+    origins.append(frontend_origin)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
