@@ -1,4 +1,3 @@
-
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -11,7 +10,7 @@ class StoredObject:
 
 class StorageBackend(ABC):
     """
-    Abstract interface for file storage providers.
+    Abstract interface for storage providers.
     """
 
     @abstractmethod
@@ -20,14 +19,15 @@ class StorageBackend(ABC):
         content: bytes,
         extension: str,
     ) -> StoredObject:
-        """
-        Store file contents and return the storage key and public URL.
-        """
+        """Store content and return its storage reference."""
+        raise NotImplementedError
+
+    @abstractmethod
+    def read(self, key: str) -> bytes:
+        """Read an object and return its contents."""
         raise NotImplementedError
 
     @abstractmethod
     def delete(self, key: str) -> None:
-        """
-        Delete an object using its storage key.
-        """
+        """Delete an object using its storage key."""
         raise NotImplementedError
