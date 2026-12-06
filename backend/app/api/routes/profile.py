@@ -63,7 +63,7 @@ def get_profile(
 
 @router.get("/picture")
 def get_profile_picture(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_active_user),
 ):
     """
     Retrieve the authenticated user's profile picture.
