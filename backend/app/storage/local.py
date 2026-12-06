@@ -44,6 +44,27 @@ class LocalStorage(StorageBackend):
             url=f"{self.URL_PREFIX}/{key}",
         )
 
+    def read(self, key: str) -> bytes:
+        """
+        Read a profile picture from local storage.
+        """
+
+        if not key or Path(key).name != key:
+            raise ValueError("Invalid storage key.")
+
+        if not key.endswith((".jpg", ".png", ".webp")):
+            raise ValueError("Invalid storage key.")
+
+        destination = (self.storage_dir / key).resolve()
+
+        if destination.parent != self.storage_dir.resolve():
+            raise ValueError("Invalid storage path.")
+
+        if not destination.is_file():
+            raise FileNotFoundError("Stored image not found.")
+
+        return destination.read_bytes()
+
     def delete(self, key: str) -> None:
         """
         Delete an image using its storage key.
