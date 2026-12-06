@@ -313,10 +313,6 @@ export default function ProfilePanel({ onClose }: ProfilePanelProps) {
     }
   };
 
-  const profilePictureUrl = getProfilePictureUrl(
-    profile?.profile_picture_url ?? null,
-  );
-
   if (isLoading) {
     return (
       <div className="flex min-h-96 items-center justify-center">
