@@ -45,6 +45,15 @@ class SupabaseStorage(StorageBackend):
         self.bucket_name = bucket_name
         self.bucket = self.client.storage.from_(bucket_name)
 
+
+    def read(self, key: str) -> bytes:
+        """
+        Read an object from Supabase Storage.
+        """
+
+        self._validate_key(key)
+
+        return self.bucket.download(key)
     def save(
         self,
         content: bytes,
