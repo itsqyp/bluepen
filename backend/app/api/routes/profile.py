@@ -3,6 +3,7 @@ import logging
 from app.core.config import settings
 from app.services.profile_service import (
     delete_stored_profile_picture,
+    get_profile_picture_content,
     remove_profile_picture,
     upload_profile_picture,
 )
@@ -58,6 +59,26 @@ def get_profile(
     """
 
     return current_user
+
+
+@router.get("/picture")
+def get_profile_picture(
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Retrieve the authenticated user's profile picture.
+    """
+
+    content, media_type = get_profile_picture_content(current_user)
+
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.patch(

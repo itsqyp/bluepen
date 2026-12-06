@@ -384,8 +384,6 @@ def register_uploaded_file(
 def get_file_content(file: File) -> bytes:
     """
     Retrieve stored file content from the configured provider.
-
-    Supports local filesystem storage and Supabase Storage.
     """
 
     provider = settings.STORAGE_PROVIDER.lower()
@@ -398,16 +396,7 @@ def get_file_content(file: File) -> bytes:
     storage = get_file_storage()
 
     try:
-        if provider == "local":
-            with storage.open(file.storage_key) as stored_file:
-                return stored_file.read()
-
-        if provider == "supabase":
-            return storage.download(file.storage_key)
-
-        raise InvalidOperationError(
-            "Unsupported storage provider."
-        )
+        return storage.read(file.storage_key)
 
     except FileNotFoundError as exc:
         raise ResourceNotFoundError(
@@ -415,6 +404,11 @@ def get_file_content(file: File) -> bytes:
         ) from exc
 
     except (OSError, ValueError) as exc:
+        raise InvalidOperationError(
+            "Could not retrieve the stored file."
+        ) from exc
+
+    except Exception as exc:
         raise InvalidOperationError(
             "Could not retrieve the stored file."
         ) from exc
