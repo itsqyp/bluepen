@@ -5,7 +5,7 @@ from google.genai import types
 
 from app.core.config import settings
 
-
+import logging
 class AIConfigurationError(Exception):
     """Raised when AI configuration is missing or invalid."""
 
@@ -31,7 +31,7 @@ def get_gemini_client() -> genai.Client:
         api_key=settings.GEMINI_API_KEY,
     )
 
-
+logger = logging.getLogger(__name__)
 def generate_response(
     prompt: str,
     system_instruction: str,
@@ -71,6 +71,8 @@ def generate_response(
         raise
 
     except Exception as exc:
-        raise AIServiceError(
-            "Unable to generate an AI response."
-        ) from exc
+     logger.exception("Gemini API request failed.")
+
+    raise AIServiceError(
+        "Unable to generate an AI response."
+    ) from exc
