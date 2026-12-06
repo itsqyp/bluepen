@@ -14,6 +14,7 @@ from app.services.exceptions import (
     AuthenticationError,
     DuplicateResourceError,
     InvalidOperationError,
+    ResourceNotFoundError,
 )
 
 
@@ -150,7 +151,7 @@ def upload_profile_picture(
     previous_key = user.profile_picture_key
 
     user.profile_picture_key = stored_object.key
-    user.profile_picture_url = stored_object.url
+    user.profile_picture_url = "/api/v1/profile/picture"
 
     try:
         db.flush()
@@ -191,3 +192,55 @@ def delete_stored_profile_picture(key: str | None) -> None:
 
     storage = get_profile_picture_storage()
     storage.delete(key)
+
+
+
+def get_profile_picture_content(user: User) -> tuple[bytes, str]:
+    """
+    Retrieve the authenticated user's profile picture.
+
+    Returns the image bytes and MIME type.
+    """
+
+    if not user.profile_picture_key:
+        raise ResourceNotFoundError(
+            "Profile picture not found."
+        )
+
+    storage = get_profile_picture_storage()
+
+    try:
+        content = storage.read(user.profile_picture_key)
+
+    except FileNotFoundError as exc:
+        raise ResourceNotFoundError(
+            "Profile picture not found."
+        ) from exc
+
+    except (OSError, ValueError) as exc:
+        raise InvalidOperationError(
+            "Could not retrieve the profile picture."
+        ) from exc
+
+    except Exception as exc:
+        raise InvalidOperationError(
+            "Could not retrieve the profile picture."
+        ) from exc
+
+    extension = user.profile_picture_key.rsplit(".", 1)[-1].lower()
+
+    mime_types = {
+        "jpg": "image/jpeg",
+        "jpeg": "image/jpeg",
+        "png": "image/png",
+        "webp": "image/webp",
+    }
+
+    media_type = mime_types.get(extension)
+
+    if not media_type:
+        raise InvalidOperationError(
+            "Unsupported profile picture format."
+        )
+
+    return content, media_type    
