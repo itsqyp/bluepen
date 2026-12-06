@@ -381,30 +381,40 @@ def register_uploaded_file(
         raise
 
 
-def get_file_storage_path(
-    file: File,
-):
+def get_file_content(file: File) -> bytes:
     """
-    Resolve a local stored file for downloading.
+    Retrieve stored file content from the configured provider.
 
-    Only the local provider is supported at this stage.
+    Supports local filesystem storage and Supabase Storage.
     """
 
-    if file.storage_provider != "local":
+    provider = settings.STORAGE_PROVIDER.lower()
+
+    if file.storage_provider != provider:
         raise InvalidOperationError(
-            "Unsupported storage provider."
+            "The file's storage provider does not match the configured provider."
         )
 
     storage = get_file_storage()
 
     try:
-        path = storage.get_path(file.storage_key)
-    except ValueError as exc:
+        if provider == "local":
+            with storage.open(file.storage_key) as stored_file:
+                return stored_file.read()
+
+        if provider == "supabase":
+            return storage.download(file.storage_key)
+
         raise InvalidOperationError(
-            "Invalid stored file reference."
+            "Unsupported storage provider."
+        )
+
+    except FileNotFoundError as exc:
+        raise ResourceNotFoundError(
+            "Stored file not found."
         ) from exc
 
-    if not path.is_file():
-        raise ResourceNotFoundError("Stored file not found.")
-
-    return path
+    except (OSError, ValueError) as exc:
+        raise InvalidOperationError(
+            "Could not retrieve the stored file."
+        ) from exc
