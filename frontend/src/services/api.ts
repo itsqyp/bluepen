@@ -1,6 +1,14 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
+// Normalize API URLs to prevent double slashes.
+function buildApiUrl(endpoint: string): string {
+  const baseUrl = API_BASE_URL.replace(/\/+$/, "");
+  const path = endpoint.replace(/^\/+/, "");
+
+  return `${baseUrl}/${path}`;
+}
+
 export class ApiError extends Error {
   status: number;
 
@@ -31,7 +39,7 @@ export async function apiRequest<T>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await fetch(buildApiUrl(endpoint), {
     ...options,
     headers,
   });
@@ -73,7 +81,7 @@ export async function apiDownload(endpoint: string): Promise<Blob> {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await fetch(buildApiUrl(endpoint), {
     method: "GET",
     headers,
   });
