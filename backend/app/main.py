@@ -33,16 +33,18 @@ app.add_middleware(
 )
 
 
-settings.PROFILE_PICTURE_STORAGE_DIR.mkdir(
-    parents=True,
-    exist_ok=True,
-)
+# Configure local profile picture storage only when using local storage.
+if settings.STORAGE_PROVIDER.lower() == "local":
+    settings.PROFILE_PICTURE_STORAGE_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
-app.mount(
-    "/media/profile-pictures",
-    StaticFiles(directory=settings.PROFILE_PICTURE_STORAGE_DIR),
-    name="profile-pictures",
-)
+    app.mount(
+        "/media/profile-pictures",
+        StaticFiles(directory=settings.PROFILE_PICTURE_STORAGE_DIR),
+        name="profile-pictures",
+    )
 
 # API routers
 app.include_router(
