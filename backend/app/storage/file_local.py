@@ -20,6 +20,15 @@ class FileLocalStorage(StorageBackend):
         self.storage_dir = settings.FILE_STORAGE_DIR.resolve()
         self.storage_dir.mkdir(parents=True, exist_ok=True)
 
+
+    def read(self, key: str) -> bytes:
+        """
+        Read a stored file and return its contents.
+        """
+
+        with self.open(key) as stored_file:
+            return stored_file.read()    
+
     def save(
         self,
         content: bytes,
