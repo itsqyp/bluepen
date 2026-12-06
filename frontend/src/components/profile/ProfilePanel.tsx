@@ -23,6 +23,7 @@ import type { Profile } from "../../types/profile";
 
 import {
   getProfile,
+  getProfilePicture,
   updateProfile,
   changePassword,
   uploadProfilePicture,
@@ -31,19 +32,6 @@ import {
 
 interface ProfilePanelProps {
   onClose: () => void;
-}
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
-
-function getProfilePictureUrl(url: string | null) {
-  if (!url) return null;
-
-  if (url.startsWith("http://") || url.startsWith("https://")) {
-    return url;
-  }
-
-  return `${API_BASE_URL}${url}`;
 }
 
 function formatDate(date: string) {
@@ -58,6 +46,9 @@ export default function ProfilePanel({ onClose }: ProfilePanelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(
+    null,
+  );
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSavingUsername, setIsSavingUsername] = useState(false);
@@ -109,6 +100,50 @@ export default function ProfilePanel({ onClose }: ProfilePanelProps) {
     setError(null);
     setSuccess(null);
   };
+
+  // Load profile picture through the authenticated API.
+  useEffect(() => {
+    let cancelled = false;
+    let objectUrl: string | null = null;
+
+    const loadProfilePicture = async () => {
+      if (!profile?.profile_picture_url) {
+        setProfilePictureUrl(null);
+        return;
+      }
+
+      setProfilePictureUrl(null);
+
+      try {
+        const imageBlob = await getProfilePicture();
+
+        if (!cancelled) {
+          objectUrl = URL.createObjectURL(imageBlob);
+          setProfilePictureUrl(objectUrl);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setProfilePictureUrl(null);
+
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load your profile picture.",
+          );
+        }
+      }
+    };
+
+    void loadProfilePicture();
+
+    return () => {
+      cancelled = true;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [profile?.profile_picture_url]);
 
   // Update username.
   const handleUsernameSubmit = async (event: FormEvent<HTMLFormElement>) => {
