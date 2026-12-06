@@ -30,6 +30,16 @@ class Settings(BaseSettings):
     )
     PROFILE_PICTURE_MAX_SIZE_BYTES: int = 5 * 1024 * 1024
 
+        # Storage provider
+    STORAGE_PROVIDER: str = "local"
+
+    # Supabase Storage
+    SUPABASE_URL: str | None = None
+    SUPABASE_SERVICE_ROLE_KEY: str | None = None
+
+    SUPABASE_FILES_BUCKET: str = "files"
+    SUPABASE_PROFILE_PICTURES_BUCKET: str = "profile-pictures"
+
     # Gemini AI
     GEMINI_API_KEY: str | None = None
     GEMINI_MODEL: str = "gemini-2.5-flash"
