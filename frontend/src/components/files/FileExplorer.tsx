@@ -12,7 +12,13 @@ import {
 
 import type { FileItem as FileType, Folder } from "../../types/file";
 
-import { getFiles, getFolders, downloadFile } from "../../services/fileService";
+import {
+  getFiles,
+  getFolders,
+  downloadFile,
+  deleteFile,
+  deleteFolder,
+} from "../../services/fileService";
 
 import FolderBreadcrumbs from "./FolderBreadcrumbs";
 import FolderItem from "./FolderItem";
@@ -36,88 +42,126 @@ export default function FileExplorer({ onClose }: FileExplorerProps) {
   const [currentFolderId, setCurrentFolderId] = useState<string | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
+  const [deletingItemId, setDeletingItemId] = useState<string | null>(null);
+
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Load folders and refresh them after folder operations.
+  // Load folders and files.
   useEffect(() => {
     let cancelled = false;
 
-    const fetchFolders = async () => {
-      try {
-        const result = await getFolders();
+    const fetchExplorerData = async () => {
+      setIsLoading(true);
+      setError(null);
 
-        if (!cancelled) {
-          setFolders(result);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : "Unable to load folders.",
-          );
-        }
+      const [folderResult, fileResult] = await Promise.allSettled([
+        getFolders(),
+        getFiles(currentFolderId),
+      ]);
+
+      if (cancelled) return;
+
+      const errors: string[] = [];
+
+      if (folderResult.status === "fulfilled") {
+        setFolders(folderResult.value);
+      } else {
+        errors.push(
+          folderResult.reason instanceof Error
+            ? folderResult.reason.message
+            : "Unable to load folders.",
+        );
       }
-    };
 
-    void fetchFolders();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [refreshKey]);
-
-  // Load files whenever the current folder changes.
-  useEffect(() => {
-    let cancelled = false;
-
-    const fetchFiles = async () => {
-      try {
-        setError(null);
-
-        const result = await getFiles(currentFolderId);
-
-        if (!cancelled) {
-          setFiles(result);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : "Unable to load files.",
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
+      if (fileResult.status === "fulfilled") {
+        setFiles(fileResult.value);
+      } else {
+        errors.push(
+          fileResult.reason instanceof Error
+            ? fileResult.reason.message
+            : "Unable to load files.",
+        );
       }
+
+      if (errors.length > 0) {
+        setError(errors.join(" "));
+      }
+
+      setIsLoading(false);
     };
 
-    void fetchFiles();
+    void fetchExplorerData();
 
     return () => {
       cancelled = true;
     };
   }, [currentFolderId, refreshKey]);
 
-  const refreshExplorer = () => {
-    setIsLoading(true);
+  // Refresh explorer after an operation.
+  const refreshExplorer = useCallback(() => {
     setRefreshKey((previous) => previous + 1);
-  };
-
-  const navigateToFolder = useCallback((folderId: string | null) => {
-    setIsLoading(true);
-    setCurrentFolderId(folderId);
-    setSearchQuery("");
   }, []);
 
+  // Navigate between folders.
+  const navigateToFolder = useCallback((folderId: string | null) => {
+    setSearchQuery("");
+    setCurrentFolderId(folderId);
+  }, []);
+
+  // Download file.
   const handleDownload = async (file: FileType) => {
     try {
+      setError(null);
       await downloadFile(file);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to download file.");
     }
   };
 
+  // Delete file.
+  const handleDeleteFile = async (file: FileType) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${file.original_filename}"?`,
+    );
+
+    if (!confirmed) return;
+
+    setDeletingItemId(`file-${file.id}`);
+    setError(null);
+
+    try {
+      await deleteFile(file.id);
+      refreshExplorer();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete file.");
+    } finally {
+      setDeletingItemId(null);
+    }
+  };
+
+  // Delete folder.
+  const handleDeleteFolder = async (folder: Folder) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete the folder "${folder.name}"?`,
+    );
+
+    if (!confirmed) return;
+
+    setDeletingItemId(`folder-${folder.id}`);
+    setError(null);
+
+    try {
+      await deleteFolder(folder.id);
+      refreshExplorer();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete folder.");
+    } finally {
+      setDeletingItemId(null);
+    }
+  };
+
+  // Current folder contents.
   const currentFolders = folders.filter(
     (folder) => folder.parent_id === currentFolderId,
   );
@@ -254,6 +298,8 @@ export default function FileExplorer({ onClose }: FileExplorerProps) {
                     key={folder.id}
                     folder={folder}
                     onOpen={navigateToFolder}
+                    onDelete={handleDeleteFolder}
+                    isDeleting={deletingItemId === `folder-${folder.id}`}
                   />
                 ))}
               </div>
@@ -273,6 +319,8 @@ export default function FileExplorer({ onClose }: FileExplorerProps) {
                     key={file.id}
                     file={file}
                     onDownload={handleDownload}
+                    onDelete={handleDeleteFile}
+                    isDeleting={deletingItemId === `file-${file.id}`}
                   />
                 ))}
               </div>
