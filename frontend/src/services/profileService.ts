@@ -1,4 +1,4 @@
-import { apiRequest } from "./api";
+import { apiRequest, apiDownload } from "./api";
 
 import type {
   Profile,
@@ -48,4 +48,9 @@ export async function deleteProfilePicture(): Promise<void> {
   return apiRequest<void>("/api/v1/profile/picture", {
     method: "DELETE",
   });
+}
+
+// Retrieve the authenticated user's profile picture.
+export async function getProfilePicture(): Promise<Blob> {
+  return apiDownload("/api/v1/profile/picture");
 }
