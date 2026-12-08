@@ -1,3 +1,5 @@
+import { PenLine } from "lucide-react";
+
 type AuthHeaderProps = {
   title?: string;
   description?: string;
@@ -10,12 +12,8 @@ function AuthHeader({
   return (
     <>
       <div className="flex justify-center mb-7">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-500 flex items-center justify-center shadow-[0_0_45px_rgba(139,92,246,0.5)] overflow-hidden">
-          <img
-            src="/pen.png"
-            alt="BluePen"
-            className="w-10 h-10 object-contain"
-          />
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-500 flex items-center justify-center shadow-[0_0_45px_rgba(139,92,246,0.5)]">
+          <PenLine size={29} className="text-white" />
         </div>
       </div>
 
