@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import FaZa from "../../assets/FaZa.png";
+import FaZa from "../../assets/FaZaS.png";
 
 function DashboardLogo() {
   return (
