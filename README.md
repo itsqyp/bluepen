@@ -14,6 +14,12 @@ pinned: false
 
 # BluePen
 
+A hackathon project built by -
+Meherun Mosharraf Zaara, Fatima Ashraf Sarah, Md. Abir Ebna Anowar
+
+Md. Abir Ebna Anowar worked on backend, database and infrastructure and cloud.
+Meherrun Mosharraf Zaara and Fatima Ashraf Sarah worked on the Frontend including the design and how the chatbot would behave.
+
 BluePen is an AI-powered productivity application designed to help users organize their daily activities, manage tasks, store files, and stay productive. It combines task management features with an AI assistant to provide a simple and organized workspace.
 
 ## Features
@@ -46,6 +52,7 @@ BluePen is an AI-powered productivity application designed to help users organiz
 - **Pydantic:** Data validation and serialization.
 - **Alembic:** Database migration management.
 - **Google Gemini API:** Powers the AI assistant.
+- **gemini-3.5-flash-lite** Gemini Model
 
 ### Database and Storage
 
@@ -60,6 +67,7 @@ BluePen is an AI-powered productivity application designed to help users organiz
 - **Render:** Frontend hosting.
 - **Vercel:** Backend API hosting.
 - **Hugging Face Spaces:** Supports Docker-based application hosting.
+- **ChatGPT Classic** For Code boilerplate and template.
 
 ## System Architecture
 
