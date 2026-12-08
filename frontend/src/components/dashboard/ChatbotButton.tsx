@@ -16,7 +16,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-import FaZa from "../../assets/FaZa.png";
+import FaZa from "../../assets/FaZaS.png";
 
 import {
   sendChatMessage,

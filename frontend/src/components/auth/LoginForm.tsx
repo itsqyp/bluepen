@@ -70,14 +70,14 @@ function LoginForm({ onSubmit, isLoading, error }: LoginFormProps) {
         />
 
         {/* Forgot password */}
-        <div className="flex justify-end">
+        {/* <div className="flex justify-end">
           <Link
             to="/forgot-password"
             className="text-sm text-violet-300 hover:text-fuchsia-200 transition"
           >
             Forgot password?
           </Link>
-        </div>
+        </div> */}
 
         {/* API error */}
         {error && (
